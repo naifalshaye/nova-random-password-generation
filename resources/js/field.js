@@ -1,5 +1,9 @@
-Nova.booting((Vue, router) => {
-    Vue.component('index-generate-password', require('./components/IndexField'));
-    Vue.component('detail-generate-password', require('./components/DetailField'));
-    Vue.component('form-generate-password', require('./components/FormField'));
+import IndexField from './components/IndexField'
+import DetailField from './components/DetailField'
+import FormField from './components/FormField'
+
+Nova.booting((app, store) => {
+  app.component('index-generate-password', IndexField)
+  app.component('detail-generate-password', DetailField)
+  app.component('form-generate-password', FormField)
 })

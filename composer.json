@@ -1,14 +1,25 @@
 {
     "name": "naif/generate-password",
-    "description": "A Laravel Nova password field with generating random password option",
+    "description": "A Laravel Nova 5 password field with a secure random password generator",
     "keywords": [
         "laravel",
         "nova",
         "password"
     ],
     "license": "MIT",
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://nova.laravel.com"
+        }
+    ],
     "require": {
-        "php": ">=7.1.0"
+        "php": "^8.2",
+        "illuminate/support": "^12.0|^13.0",
+        "laravel/nova": "^5.0"
+    },
+    "require-dev": {
+        "laravel/nova-devtool": "^1.11"
     },
     "autoload": {
         "psr-4": {
@@ -26,5 +37,6 @@
         "sort-packages": true
     },
     "minimum-stability": "dev",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "homepage": "https://github.com/naifalshaye/nova-random-password-generation"
 }
