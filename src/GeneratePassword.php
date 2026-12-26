@@ -36,4 +36,16 @@ class GeneratePassword extends Password
             'exclude_rules' => array_values((array) $rules),
         ]);
     }
+
+    /**
+     * Show the input as a password field with a Show/Hide button (default is clear text).
+     *
+     * @return $this
+     */
+    public function masked(bool $masked = true)
+    {
+        return $this->withMeta([
+            'masked' => $masked,
+        ]);
+    }
 }

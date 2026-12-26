@@ -42,6 +42,14 @@
   outline:none;
 }
 .copyButtton:focus {outline:none !important}
+.showButton {
+  background-color: #fff;
+  border: 1px solid #ccc;
+  color: #565656;
+  padding: 5px;
+  font-size: 12px;
+  margin-left: 3px;
+}
 .button:focus {outline:none !important}
 .button{
   font-size:18px;

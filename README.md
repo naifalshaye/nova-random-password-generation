@@ -40,6 +40,20 @@ Saving the form with an empty password keeps the current one.
 
 <img src="https://raw.githubusercontent.com/naifalshaye/nova-random-password-generation/master/screenshots/screen.gif" width="700">
 
+## Masked input
+
+By default the password is shown in clear text, so you can read it out or copy it. Add `masked()` to show the
+input as a password field with a Show/Hide button instead:
+
+```php
+GeneratePassword::make('Password')
+    ->onlyOnForms()
+    ->length(16)
+    ->masked(),
+```
+
+A generated password stays hidden until you click Show, and Copy works while it is hidden.
+
 ## Upgrading from 1.x
 
 2.0 works with Nova 5 only. Apps still on Nova 3 should stay on 1.x.

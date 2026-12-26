@@ -11,7 +11,7 @@
           :id="field.attribute"
           ref="input"
           v-model="value"
-          type="text"
+          :type="valueHidden ? 'password' : 'text'"
           class="w-full form-control form-input form-control-bordered form-input-bordered"
           :class="errorClasses"
           :placeholder="field.name"
@@ -19,6 +19,15 @@
           autocomplete="new-password"
           spellcheck="false"
         />
+        <button
+          v-if="field.masked"
+          type="button"
+          class="showButton"
+          :title="valueHidden ? 'Show password' : 'Hide password'"
+          @click="revealed = !revealed"
+        >
+          {{ valueHidden ? 'Show' : 'Hide' }}
+        </button>
         <input
           type="button"
           class="button"
@@ -34,7 +43,6 @@
           </button>
         </div>
       </div>
-
     </template>
   </DefaultField>
 </template>
@@ -51,12 +59,23 @@ export default {
   data() {
     return {
       tooltip: 'Copy to clipboard',
+      revealed: false,
     }
+  },
+
+  computed: {
+    /**
+     * A masked() field hides its value until Show is clicked.
+     */
+    valueHidden() {
+      return Boolean(this.field.masked) && !this.revealed
+    },
   },
 
   methods: {
     generate() {
       try {
+        // A new password stays hidden on a masked() field; Show and Copy still work.
         this.value = generatePassword(this.field.length, this.field.exclude_rules)
         this.tooltip = 'Copy to clipboard'
       } catch (error) {
@@ -71,19 +90,36 @@ export default {
         return
       }
 
-      const legacyCopy = () => {
-        // The Clipboard API needs a secure context (HTTPS); fall back to the legacy copy command.
-        this.$refs.input.select()
-        document.execCommand('copy')
-      }
-
       const copied = navigator.clipboard
-        ? navigator.clipboard.writeText(this.value).catch(legacyCopy)
-        : Promise.resolve(legacyCopy())
+        ? navigator.clipboard.writeText(this.value).catch(this.legacyCopy)
+        : Promise.resolve(this.legacyCopy())
 
       copied.then(() => {
         this.tooltip = 'Copied'
       })
+    },
+
+    /**
+     * The Clipboard API needs a secure context (HTTPS); fall back to the legacy copy command.
+     */
+    legacyCopy() {
+      if (!this.valueHidden) {
+        this.$refs.input.select()
+        document.execCommand('copy')
+
+        return
+      }
+
+      // Browsers don't copy from a password input, so copy a hidden value from a temporary textarea.
+      const textarea = document.createElement('textarea')
+      textarea.value = this.value
+      textarea.setAttribute('readonly', '')
+      textarea.style.position = 'fixed'
+      textarea.style.opacity = '0'
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand('copy')
+      textarea.remove()
     },
 
     /*
