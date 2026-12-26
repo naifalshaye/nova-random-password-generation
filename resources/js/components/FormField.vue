@@ -67,10 +67,20 @@ export default {
                 length = this.field.length;
             }
             for (var x = 0; x < length; x++) {
-                var i = Math.floor(Math.random() * chars.length);
+                var i = this.randomIndex(chars.length);
                 pass += chars.charAt(i);
             }
             this.value = pass;
+        },
+        randomIndex(max) {
+            // Random index in [0, max) from crypto.getRandomValues. A draw at or above the largest
+            // multiple of max up to 2^32 is repeated, so every index is equally likely.
+            var limit = Math.floor(4294967296 / max) * max;
+            var buffer = new Uint32Array(1);
+            do {
+                window.crypto.getRandomValues(buffer);
+            } while (buffer[0] >= limit);
+            return buffer[0] % max;
         },
         copyPassword() {
             var copyText = document.getElementById(this.field.name);
