@@ -41,6 +41,7 @@
 
 <script>
 import { FormField, HandlesValidationErrors } from 'laravel-nova'
+import { generatePassword } from '../passwordGenerator'
 
 export default {
   mixins: [FormField, HandlesValidationErrors],
@@ -55,54 +56,12 @@ export default {
 
   methods: {
     generate() {
-      let chars = ''
-
-      if (this.field.exclude_rules && this.field.exclude_rules.length > 0) {
-        for (let j = 0; j < this.field.exclude_rules.length; j++) {
-          this.field.exclude_rules[j] = this.field.exclude_rules[j].toLowerCase()
-        }
-
-        if (
-          this.field.exclude_rules.includes('symbols') &&
-          this.field.exclude_rules.includes('numbers') &&
-          this.field.exclude_rules.includes('uppercase') &&
-          this.field.exclude_rules.includes('lowercase')
-        ) {
-          alert('Include at least one characters type! Symbols, Numbers, Lowercase, Uppercase')
-
-          return false
-        }
-
-        if (!this.field.exclude_rules.includes('symbols')) {
-          chars += '!@#$%^&*()-+<>'
-        }
-        if (!this.field.exclude_rules.includes('numbers')) {
-          chars += '1234567890'
-        }
-        if (!this.field.exclude_rules.includes('uppercase')) {
-          chars += 'ABCDEFGHIJKLMNOP'
-        }
-        if (!this.field.exclude_rules.includes('lowercase')) {
-          chars += 'abcdefghijklmnopqrstuvwxyz'
-        }
-      } else {
-        chars = 'abcdefghijklmnopqrstuvwxyz!@#$%^&*()-+<>1234567890ABCDEFGHIJKLMNOP'
+      try {
+        this.value = generatePassword(this.field.length, this.field.exclude_rules)
+        this.tooltip = 'Copy to clipboard'
+      } catch (error) {
+        Nova.error(error.message)
       }
-
-      let pass = ''
-      let length = 10
-
-      if (this.field.length > 0) {
-        length = this.field.length
-      }
-
-      for (let x = 0; x < length; x++) {
-        const i = Math.floor(Math.random() * chars.length)
-        pass += chars.charAt(i)
-      }
-
-      this.value = pass
-      this.tooltip = 'Copy to clipboard'
     },
 
     copyPassword() {
